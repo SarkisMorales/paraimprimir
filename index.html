@@ -2,22 +2,79 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Precios para góndola</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232563eb' d='M2 12.6V3.5A1.5 1.5 0 0 1 3.5 2h9.1a1.5 1.5 0 0 1 1.06.44l8 8a1.5 1.5 0 0 1 0 2.12l-9.1 9.1a1.5 1.5 0 0 1-2.12 0l-8-8A1.5 1.5 0 0 1 2 12.6z'/%3E%3Ccircle cx='7.5' cy='7.5' r='2' fill='white'/%3E%3C/svg%3E">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Precios">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233b82f6'/%3E%3Cstop offset='1' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath fill='white' d='M7 15.2V9a2 2 0 0 1 2-2h6.2a2 2 0 0 1 1.4.6l7.8 7.8a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0l-7.8-7.8A2 2 0 0 1 7 15.2z'/%3E%3Ccircle cx='11.5' cy='11.5' r='1.6' fill='%232563eb'/%3E%3C/svg%3E">
+<!-- Tema elegido en este aparato (Ajustes → Apariencia). Va antes de los estilos para que no parpadee. -->
+<script>try { var th = localStorage.getItem('pg-theme'); if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th; } catch (e) {}</script>
 <link rel="stylesheet" href="css/styles.css">
 <style id="pageStyle"></style>
 </head>
 <body>
+<!-- Íconos (se usan con <svg class="ico"><use href="#i-nombre"/></svg>) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/><path d="m7.5 5.5 9 5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="10" height="7" rx="1.5"/><rect x="16" y="14" width="5" height="7" rx="1.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M20 7h-9"/><path d="M14 17H4"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-percent" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-excel" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 12 6 6M15 12l-6 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-dollar" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.2"/></symbol>
+  <symbol id="i-list-plus" viewBox="0 0 24 24"><path d="M11 12H3M16 6H3M16 18H3M18 9v6M21 12h-6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2.5a1.5 1.5 0 0 0-1.1 2.5c.4.4.6.9.6 1.5 0 1.1-.9 2-2 2z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></symbol>
+</svg>
+
 <div id="app">
   <header class="top">
-    <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#93c5fd" d="M2 12.6V3.5A1.5 1.5 0 0 1 3.5 2h9.1a1.5 1.5 0 0 1 1.06.44l8 8a1.5 1.5 0 0 1 0 2.12l-9.1 9.1a1.5 1.5 0 0 1-2.12 0l-8-8A1.5 1.5 0 0 1 2 12.6z"/><circle cx="7.5" cy="7.5" r="2" fill="#111827"/></svg><span><b>Precios</b> para góndola</span></div>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M2 12.6V3.5A1.5 1.5 0 0 1 3.5 2h9.1a1.5 1.5 0 0 1 1.06.44l8 8a1.5 1.5 0 0 1 0 2.12l-9.1 9.1a1.5 1.5 0 0 1-2.12 0l-8-8A1.5 1.5 0 0 1 2 12.6z"/><circle cx="7.5" cy="7.5" r="2" fill="#2563eb"/></svg></span>
+      <span class="brand-name"><b>Precios</b> para góndola</span>
+    </div>
     <nav class="tabs" id="tabs">
-      <button data-tab="imprimir" class="active">Imprimir <span class="pill" id="tabQ">0</span></button>
-      <button data-tab="catalogo">Catálogo <span class="pill" id="tabC">0</span></button>
-      <button data-tab="importar">Importar Excel</button>
-      <button data-tab="plantillas">Plantillas</button>
-      <button data-tab="ajustes">Ajustes y respaldo</button>
+      <button data-tab="imprimir" class="active"><svg class="ico"><use href="#i-printer"/></svg><span class="tab-l">Imprimir</span> <span class="pill" id="tabQ">0</span></button>
+      <button data-tab="catalogo"><svg class="ico"><use href="#i-package"/></svg><span class="tab-l">Catálogo</span> <span class="pill" id="tabC">0</span></button>
+      <button data-tab="importar"><svg class="ico"><use href="#i-upload"/></svg><span class="tab-l">Importar<span class="tab-x"> Excel</span></span></button>
+      <button data-tab="plantillas"><svg class="ico"><use href="#i-layout"/></svg><span class="tab-l">Plantillas</span></button>
+      <button data-tab="ajustes"><svg class="ico"><use href="#i-sliders"/></svg><span class="tab-l">Ajustes<span class="tab-x"> y respaldo</span></span></button>
     </nav>
     <span id="syncState" class="syncpill" hidden></span>
   </header>
@@ -30,36 +87,53 @@
       <div class="grid2">
         <div>
           <button id="btnScan" class="scan-cta" type="button">
-            <span class="scan-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>
-            </span>
-            <span><b>Imprimir rápido con la cámara</b><small>Escaneá el código de barras del producto y mandalo a la cola</small></span>
+            <span class="scan-ico" aria-hidden="true"><svg class="ico"><use href="#i-scan"/></svg></span>
+            <span class="scan-txt"><b>Imprimir rápido con la cámara</b><small>Escaneá el código de barras del producto y mandalo a la cola</small></span>
+            <svg class="ico scan-go" aria-hidden="true"><use href="#i-chevron-right"/></svg>
           </button>
           <div class="card">
-            <h2>Carga rápida</h2>
-            <p class="hint">Escribí el <b>nombre</b> y, si querés, el <b>código de barras</b> (escaneado o a mano) → precio → <b>Enter</b>. Listo, ya está en la cola.
-              Si escaneás un código que ya está cargado, se completa solo el nombre. Si el artículo no existe, se crea en el catálogo con su nombre y código de barras. También podés <b>pegar una lista</b> (una línea por artículo: <i>Galletitas Oreo 118g 1250</i>).</p>
-            <div class="entry-row">
-              <div class="ac-wrap">
-                <input id="qName" placeholder="Nombre del artículo (o buscar)…" autocomplete="off" spellcheck="false">
-                <div id="qAc" class="ac" hidden></div>
-              </div>
-              <input id="qBar" placeholder="Código de barras (opcional)" inputmode="numeric" autocomplete="off" spellcheck="false" title="Escaneá o escribí el código de barras. Es opcional: sirve para encontrar el artículo escaneando.">
-              <input id="qPrice" placeholder="Precio" inputmode="decimal" autocomplete="off">
-              <input id="qOffer" placeholder="Oferta" inputmode="decimal" autocomplete="off" title="Precio de oferta (opcional). Sale el precio normal tachado.">
-              <input id="qQty" type="number" min="1" value="1" title="Cantidad de carteles">
-              <select id="qTpl" title="Plantilla"></select>
-              <button id="qAdd" class="primary">Agregar ↵</button>
+            <div class="card-h">
+              <h2><span class="h-tile"><svg class="ico"><use href="#i-zap"/></svg></span>Carga rápida</h2>
+              <span class="kbd-hint"><kbd>Enter</kbd> agrega · <kbd>Esc</kbd> limpia</span>
             </div>
-            <div id="qInfo" class="hint" style="margin:8px 0 0"></div>
+            <p class="hint">Escribí o escaneá el artículo → precio → <kbd>Enter</kbd>. Listo, ya está en la cola.</p>
+            <div class="entry-row">
+              <div class="ef ef-name">
+                <span class="ef-l">Artículo</span>
+                <div class="ac-wrap">
+                  <svg class="ico ac-ico" aria-hidden="true"><use href="#i-search"/></svg>
+                  <input id="qName" placeholder="Nombre del artículo (o buscar)…" autocomplete="off" spellcheck="false" aria-label="Nombre del artículo">
+                  <div id="qAc" class="ac" hidden></div>
+                </div>
+              </div>
+              <label class="ef ef-bar"><span class="ef-l">Código de barras <i>· opcional</i></span>
+                <input id="qBar" placeholder="Escaneá o escribí el código" inputmode="numeric" autocomplete="off" spellcheck="false" title="Escaneá o escribí el código de barras. Es opcional: sirve para encontrar el artículo escaneando."></label>
+              <label class="ef ef-price"><span class="ef-l">Precio</span><input id="qPrice" placeholder="$" inputmode="decimal" autocomplete="off"></label>
+              <label class="ef ef-offer"><span class="ef-l">Oferta <i>· opcional</i></span><input id="qOffer" placeholder="—" inputmode="decimal" autocomplete="off" title="Precio de oferta (opcional). Sale el precio normal tachado."></label>
+              <label class="ef ef-qty"><span class="ef-l">Cant.</span><input id="qQty" type="number" min="1" value="1" title="Cantidad de carteles"></label>
+              <label class="ef ef-tpl"><span class="ef-l">Plantilla</span><select id="qTpl" title="Plantilla"></select></label>
+              <button id="qAdd" class="primary"><svg class="ico"><use href="#i-plus"/></svg>Agregar</button>
+            </div>
+            <div id="qInfo" class="hint qinfo"></div>
+            <details class="help">
+              <summary><svg class="ico"><use href="#i-help"/></svg>Más trucos de la carga rápida</summary>
+              <ul>
+                <li><b>Enter elige la primera sugerencia</b> (la marcada). Con las flechas <kbd>↑</kbd> <kbd>↓</kbd> elegís otra.</li>
+                <li>Si escaneás un código que ya está cargado, <b>se completa solo el nombre</b>.</li>
+                <li>Si el artículo no existe, se crea en el catálogo con su nombre y código de barras.</li>
+                <li>Podés <b>pegar una lista</b> entera en el nombre, una línea por artículo: <i>Galletitas Oreo 118g 1250</i>.</li>
+                <li><b>Oferta</b>: el cartel sale con la franja “OFERTA” y el precio anterior tachado.</li>
+                <li>Atajos: <kbd>/</kbd> buscar · <kbd>Ctrl</kbd>+<kbd>P</kbd> ver la hoja e imprimir.</li>
+              </ul>
+            </details>
           </div>
 
           <div class="card">
-            <div class="row between" style="margin-bottom:10px">
-              <h2 style="margin:0">Cola de impresión <span class="pill" id="qCount">0</span></h2>
+            <div class="row between card-h">
+              <h2><span class="h-tile"><svg class="ico"><use href="#i-layers"/></svg></span>Cola de impresión <span class="pill" id="qCount">0</span></h2>
               <div class="row">
-                <button id="btnPending" title="Agrega todos los artículos con precio nuevo que todavía no imprimiste">+ Pendientes de imprimir (<span id="pendCount">0</span>)</button>
-                <button id="btnClearQ" class="ghost">Vaciar cola</button>
+                <button id="btnPending" title="Agrega todos los artículos con precio nuevo que todavía no imprimiste"><svg class="ico"><use href="#i-plus"/></svg><span>Pendientes de imprimir (<span id="pendCount">0</span>)</span></button>
+                <button id="btnClearQ" class="ghost"><svg class="ico"><use href="#i-trash"/></svg>Vaciar cola</button>
                 <button id="btnSheet" class="primary big" title="Atajo: Ctrl+P">Ver hoja e imprimir</button>
               </div>
             </div>
@@ -68,7 +142,7 @@
         </div>
 
         <div class="card sticky">
-          <h2>Vista previa</h2>
+          <h2><span class="h-tile"><svg class="ico"><use href="#i-eye"/></svg></span>Vista previa</h2>
           <div id="qPreview" class="preview"></div>
           <div id="qPrevInfo" class="prev-info"></div>
         </div>
@@ -79,31 +153,35 @@
     <section class="tab" id="tab-catalogo">
       <div class="card">
         <div class="toolbar">
-          <input id="cSearch" type="search" placeholder="Buscar: nombre, código, categoría…  (atajo: tecla / )" style="flex:1;min-width:240px;font-size:16px;padding:9px 12px" autocomplete="off">
-          <select id="cCat"></select>
-          <select id="cStatus">
+          <div class="search">
+            <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="cSearch" type="search" placeholder="Buscar: nombre, código, categoría…" autocomplete="off" aria-label="Buscar en el catálogo">
+            <kbd class="search-kbd" title="Atajo para buscar">/</kbd>
+          </div>
+          <select id="cCat" aria-label="Categoría"></select>
+          <select id="cStatus" aria-label="Estado">
             <option value="">Todos</option>
             <option value="pending">Pendientes de imprimir</option>
             <option value="recent">Cambiados en los últimos 7 días</option>
             <option value="offer">Con oferta</option>
             <option value="nocat">Sin categoría</option>
           </select>
-          <b id="cCount"></b>
+          <b id="cCount" class="count"></b>
         </div>
-        <div class="toolbar">
-          <button id="cNew">+ Nuevo artículo</button>
-          <button id="cQueue" class="primary">Mandar a la cola</button>
-          <button id="cBulk">Aumento / descuento %</button>
-          <button id="cAssign">Categoría / plantilla</button>
-          <button id="cPrinted" title="Marca que el cartel de la góndola ya tiene este precio">Marcar como impresos</button>
-          <button id="cDel" class="danger">Eliminar</button>
-          <button id="cUndo" hidden>Deshacer último aumento</button>
+        <div class="toolbar actions">
+          <button id="cNew"><svg class="ico"><use href="#i-plus"/></svg>Nuevo artículo</button>
+          <button id="cQueue" class="primary"><svg class="ico"><use href="#i-list-plus"/></svg>Mandar a la cola</button>
+          <button id="cBulk"><svg class="ico"><use href="#i-percent"/></svg>Aumento / descuento %</button>
+          <button id="cAssign"><svg class="ico"><use href="#i-tag"/></svg>Categoría / plantilla</button>
+          <button id="cPrinted" title="Marca que el cartel de la góndola ya tiene este precio"><svg class="ico"><use href="#i-check-circle"/></svg>Marcar como impresos</button>
+          <button id="cDel" class="danger"><svg class="ico"><use href="#i-trash"/></svg>Eliminar</button>
+          <button id="cUndo" hidden><svg class="ico"><use href="#i-undo"/></svg>Deshacer último aumento</button>
           <span class="spacer"></span>
-          <button id="cExport">Exportar a Excel</button>
+          <button id="cExport"><svg class="ico"><use href="#i-download"/></svg>Exportar a Excel</button>
         </div>
-        <p class="hint" id="cScope"></p>
+        <p class="hint scope" id="cScope"></p>
         <div class="tbl-wrap"><table class="tbl" id="cTable"></table></div>
-        <div style="text-align:center;margin-top:10px"><button id="cMore" hidden>Mostrar más</button></div>
+        <div class="more"><button id="cMore" hidden>Mostrar más</button></div>
       </div>
     </section>
 
@@ -111,12 +189,14 @@
     <section class="tab" id="tab-importar">
       <div id="iLast"></div>
       <div class="card">
-        <h2>1. Elegí el archivo</h2>
+        <h2><span class="step">1</span>Elegí el archivo</h2>
         <p class="hint">Excel (.xlsx / .xls), CSV u OpenOffice. Exportalo desde tu sistema de caja o facturación con, por lo menos, <b>nombre y precio</b>.
           Si trae el <b>código</b> del artículo, mejor: así se reconoce cada artículo aunque le cambien el nombre.
           Cada vez que cambien los precios, volvés a importar el archivo y la app te dice <b>qué cambió</b> para imprimir solo eso.</p>
         <label class="drop" id="iDrop"><input type="file" id="iFile" accept=".xlsx,.xls,.xlsm,.csv,.ods,.txt,.tsv">
-          <b>Arrastrá el archivo acá</b> o hacé clic para elegirlo</label>
+          <span class="drop-ico"><svg class="ico"><use href="#i-upload"/></svg></span>
+          <span><b>Arrastrá el archivo acá</b> o hacé clic para elegirlo</span>
+          <small>.xlsx · .xls · .csv · .ods</small></label>
       </div>
       <div id="iStep2"></div>
       <div id="iStep3"></div>
@@ -126,28 +206,28 @@
     <section class="tab" id="tab-plantillas">
       <div class="grid3">
         <div class="card">
-          <h2>Plantillas</h2>
+          <h2><span class="h-tile"><svg class="ico"><use href="#i-layout"/></svg></span>Plantillas</h2>
           <div class="tpl-list" id="tList"></div>
-          <div class="row" style="margin-top:10px">
-            <button id="tNew">+ Nueva</button>
-            <button id="tDup">Duplicar</button>
-            <button id="tDel" class="danger">Eliminar</button>
+          <div class="row tpl-actions">
+            <button id="tNew"><svg class="ico"><use href="#i-plus"/></svg>Nueva</button>
+            <button id="tDup"><svg class="ico"><use href="#i-copy"/></svg>Duplicar</button>
+            <button id="tDel" class="danger"><svg class="ico"><use href="#i-trash"/></svg>Eliminar</button>
           </div>
         </div>
         <div class="card" id="tForm"></div>
         <div class="sticky">
           <div class="card">
-            <h2>Vista previa</h2>
-            <div class="fields" style="grid-template-columns:1fr 100px;margin-bottom:10px">
+            <h2><span class="h-tile"><svg class="ico"><use href="#i-eye"/></svg></span>Vista previa</h2>
+            <div class="fields ts-fields">
               <label class="field">Nombre de ejemplo<input id="tsName" value="Galletitas Chocolinas 170 g"></label>
               <label class="field">Precio<input id="tsPrice" value="1890" inputmode="decimal"></label>
             </div>
-            <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="tsOffer"> Ver como oferta (precio anterior tachado)</label>
+            <label class="chk ts-offer"><input type="checkbox" id="tsOffer"> Ver como oferta (precio anterior tachado)</label>
             <div id="tPreview" class="preview"></div>
             <div id="tPrevInfo" class="prev-info"></div>
           </div>
           <div class="card">
-            <h2>Plantilla según categoría</h2>
+            <h2><span class="h-tile"><svg class="ico"><use href="#i-tag"/></svg></span>Plantilla según categoría</h2>
             <p class="hint">Cada artículo usa la plantilla de su categoría. Así, por ejemplo, todas las galletas salen chicas sin que tengas que elegir nada.</p>
             <div id="tCats"></div>
           </div>
@@ -157,55 +237,66 @@
 
     <!-- ================= AJUSTES ================= -->
     <section class="tab" id="tab-ajustes">
-      <div class="card">
-        <h2>Usar desde el celular</h2>
-        <div id="aShare"></div>
-      </div>
-      <div class="card">
-        <h2>Actualizar la app</h2>
-        <p class="hint">Cuando haya cambios nuevos, en la carpeta de la app hacé doble clic en <b>ACTUALIZAR.bat</b> (en Mac: <b>ACTUALIZAR-mac.command</b>) y después apretá <b>F5</b> acá.
-          Baja la última versión sola. <b>Tus artículos, plantillas y ajustes no se tocan.</b> Si hay una versión nueva, la app te avisa arriba.</p>
-        <p class="hint" id="aVersion" style="margin:0"></p>
-      </div>
-      <div class="card">
-        <h2>Copia de seguridad</h2>
-        <p class="hint">Los datos se guardan en este navegador. Si alguien borra el historial o los datos de navegación, se pierden.
-          <b>Descargá una copia de seguridad una vez por semana</b> y guardala en un pendrive o mandátela por mail o WhatsApp.</p>
-        <div class="row">
-          <button id="aBackup" class="primary">Descargar copia de seguridad</button>
-          <label class="btn">Restaurar una copia… <input type="file" id="aRestore" accept=".json" hidden></label>
-          <button id="aExport">Exportar catálogo a Excel</button>
+      <div class="settings-grid">
+        <div class="card">
+          <h2><span class="h-tile"><svg class="ico"><use href="#i-phone"/></svg></span>Usar desde el celular</h2>
+          <div id="aShare"></div>
         </div>
-        <p class="hint" id="aLast" style="margin-top:10px"></p>
-      </div>
-      <div class="card">
-        <h2>Hoja de impresión</h2>
-        <div class="fields">
-          <label class="field">Tamaño de hoja<select data-s="paper"><option>A4</option><option>Carta</option><option>Oficio</option></select></label>
-          <label class="field">Orientación<select data-s="orient"><option value="portrait">Vertical</option><option value="landscape">Horizontal</option></select></label>
-          <label class="field">Margen de la hoja (mm)<input type="number" step="0.5" min="0" data-s="margin"></label>
-          <label class="field">Separación entre carteles (mm)<input type="number" step="0.5" min="0" data-s="gap"></label>
+        <div class="card">
+          <h2><span class="h-tile"><svg class="ico"><use href="#i-shield"/></svg></span>Copia de seguridad</h2>
+          <p class="hint">Los datos se guardan en este navegador. Si alguien borra el historial o los datos de navegación, se pierden.
+            <b>Descargá una copia de seguridad una vez por semana</b> y guardala en un pendrive o mandátela por mail o WhatsApp.</p>
+          <div class="row">
+            <button id="aBackup" class="primary"><svg class="ico"><use href="#i-download"/></svg>Descargar copia de seguridad</button>
+            <label class="btn"><svg class="ico"><use href="#i-upload"/></svg>Restaurar una copia… <input type="file" id="aRestore" accept=".json" hidden></label>
+            <button id="aExport"><svg class="ico"><use href="#i-excel"/></svg>Exportar catálogo a Excel</button>
+          </div>
+          <p class="hint last-bk" id="aLast"></p>
         </div>
-        <div class="row" style="margin-top:12px;gap:20px">
-          <label class="chk"><input type="checkbox" data-s="cutLines"> Líneas de corte punteadas</label>
-          <label class="chk"><input type="checkbox" data-s="optimize"> Acomodar para gastar menos papel (junta los del mismo tamaño)</label>
+        <div class="card">
+          <h2><span class="h-tile"><svg class="ico"><use href="#i-file"/></svg></span>Hoja de impresión</h2>
+          <div class="fields">
+            <label class="field">Tamaño de hoja<select data-s="paper"><option>A4</option><option>Carta</option><option>Oficio</option></select></label>
+            <label class="field">Orientación<select data-s="orient"><option value="portrait">Vertical</option><option value="landscape">Horizontal</option></select></label>
+            <label class="field">Margen de la hoja (mm)<input type="number" step="0.5" min="0" data-s="margin"></label>
+            <label class="field">Separación entre carteles (mm)<input type="number" step="0.5" min="0" data-s="gap"></label>
+          </div>
+          <div class="chk-list">
+            <label class="chk"><input type="checkbox" data-s="cutLines"> Líneas de corte punteadas</label>
+            <label class="chk"><input type="checkbox" data-s="optimize"> Acomodar para gastar menos papel (junta los del mismo tamaño)</label>
+          </div>
         </div>
-      </div>
-      <div class="card">
-        <h2>Precios</h2>
-        <div class="fields">
-          <label class="field">Signo de moneda<input data-s="currency" maxlength="4"></label>
-          <label class="field">Centavos<select data-s="decimals">
-            <option value="auto">Solo si tiene centavos</option><option value="never">Nunca (redondear)</option><option value="always">Siempre</option></select></label>
-          <label class="field">Redondeo en aumentos<select data-s="roundTo">
-            <option value="0">Sin redondear</option><option value="1">a $1</option><option value="5">a $5</option><option value="10">a $10</option><option value="50">a $50</option><option value="100">a $100</option></select></label>
-          <label class="field">Forma de redondear<select data-s="roundMode"><option value="up">Hacia arriba</option><option value="near">Al más cercano</option></select></label>
+        <div class="card">
+          <h2><span class="h-tile"><svg class="ico"><use href="#i-dollar"/></svg></span>Precios</h2>
+          <div class="fields">
+            <label class="field">Signo de moneda<input data-s="currency" maxlength="4"></label>
+            <label class="field">Centavos<select data-s="decimals">
+              <option value="auto">Solo si tiene centavos</option><option value="never">Nunca (redondear)</option><option value="always">Siempre</option></select></label>
+            <label class="field">Redondeo en aumentos<select data-s="roundTo">
+              <option value="0">Sin redondear</option><option value="1">a $1</option><option value="5">a $5</option><option value="10">a $10</option><option value="50">a $50</option><option value="100">a $100</option></select></label>
+            <label class="field">Forma de redondear<select data-s="roundMode"><option value="up">Hacia arriba</option><option value="near">Al más cercano</option></select></label>
+          </div>
         </div>
-      </div>
-      <div class="card">
-        <h2>Zona peligrosa</h2>
-        <p class="hint">Borra todos los artículos, plantillas y ajustes de este navegador. Descargá una copia antes.</p>
-        <button id="aWipe" class="danger">Borrar todo</button>
+        <div class="card">
+          <h2><span class="h-tile"><svg class="ico"><use href="#i-palette"/></svg></span>Apariencia</h2>
+          <div class="seg" id="aTheme" role="radiogroup" aria-label="Apariencia">
+            <button type="button" data-theme-v="auto" role="radio"><svg class="ico"><use href="#i-monitor"/></svg>Automática</button>
+            <button type="button" data-theme-v="light" role="radio"><svg class="ico"><use href="#i-sun"/></svg>Clara</button>
+            <button type="button" data-theme-v="dark" role="radio"><svg class="ico"><use href="#i-moon"/></svg>Oscura</button>
+          </div>
+          <p class="hint seg-hint">“Automática” sigue el modo del teléfono o la compu. Se elige en cada aparato. Los carteles salen siempre igual.</p>
+        </div>
+        <div class="card">
+          <h2><span class="h-tile"><svg class="ico"><use href="#i-refresh"/></svg></span>Actualizar la app</h2>
+          <p class="hint">Cuando haya cambios nuevos, en la carpeta de la app hacé doble clic en <b>ACTUALIZAR.bat</b> (en Mac: <b>ACTUALIZAR-mac.command</b>) y después apretá <b>F5</b> acá.
+            Baja la última versión sola. <b>Tus artículos, plantillas y ajustes no se tocan.</b> Si hay una versión nueva, la app te avisa arriba.</p>
+          <p class="hint" id="aVersion" style="margin:0"></p>
+        </div>
+        <div class="card danger-zone">
+          <h2><span class="h-tile"><svg class="ico"><use href="#i-alert"/></svg></span>Zona peligrosa</h2>
+          <p class="hint">Borra todos los artículos, plantillas y ajustes de este navegador. Descargá una copia antes.</p>
+          <button id="aWipe" class="danger"><svg class="ico"><use href="#i-trash"/></svg>Borrar todo</button>
+        </div>
       </div>
     </section>
   </main>
@@ -214,18 +305,20 @@
 <!-- ================= VISTA DE HOJA ================= -->
 <div id="printView" hidden>
   <div class="pv-bar">
-    <button id="pvClose">← Volver</button>
+    <button id="pvClose" class="pv-back"><svg class="ico"><use href="#i-arrow-left"/></svg>Volver</button>
     <b id="pvInfo"></b>
-    <label>Hoja <select id="pvPaper"><option>A4</option><option>Carta</option><option>Oficio</option></select></label>
-    <label><select id="pvOrient"><option value="portrait">Vertical</option><option value="landscape">Horizontal</option></select></label>
-    <label>Margen <input type="number" id="pvMargin" step="0.5" min="0"> mm</label>
-    <label>Separación <input type="number" id="pvGap" step="0.5" min="0"> mm</label>
-    <label><input type="checkbox" id="pvCut"> Líneas de corte</label>
+    <div class="pv-opts">
+      <label>Hoja <select id="pvPaper"><option>A4</option><option>Carta</option><option>Oficio</option></select></label>
+      <label><select id="pvOrient" aria-label="Orientación"><option value="portrait">Vertical</option><option value="landscape">Horizontal</option></select></label>
+      <label>Margen <input type="number" id="pvMargin" step="0.5" min="0"> mm</label>
+      <label>Separación <input type="number" id="pvGap" step="0.5" min="0"> mm</label>
+      <label class="pv-chk"><input type="checkbox" id="pvCut"> Líneas de corte</label>
+    </div>
     <span class="spacer"></span>
-    <button id="pvPrint" class="primary big" title="Atajo: Ctrl+P">Imprimir</button>
-    <button id="pvDone" class="ok">✓ Salió bien: marcar impresos y vaciar cola</button>
+    <button id="pvPrint" class="primary big" title="Atajo: Ctrl+P"><svg class="ico"><use href="#i-printer"/></svg>Imprimir</button>
+    <button id="pvDone" class="ok"><svg class="ico"><use href="#i-check"/></svg>Salió bien: marcar impresos y vaciar cola</button>
   </div>
-  <div class="pv-tip">En la ventana de impresión elegí <b>Escala: 100% (o “Tamaño real”)</b>, <b>Márgenes: Ninguno</b> y activá <b>“Gráficos de fondo”</b> para que salgan los colores. Así las medidas salen exactas.</div>
+  <div class="pv-tip"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>En la ventana de impresión elegí <b>Escala: 100% (o “Tamaño real”)</b>, <b>Márgenes: Ninguno</b> y activá <b>“Gráficos de fondo”</b> para que salgan los colores. Así las medidas salen exactas.</div>
   <div class="pv-body">
     <div id="sheets"></div>
     <aside id="pvSide" class="pv-side"></aside>
@@ -235,15 +328,16 @@
 <!-- ================= ESCANEAR CON LA CÁMARA ================= -->
 <div id="scanView" hidden>
   <div class="sc-bar">
-    <b>Escanear con la cámara</b>
+    <span class="sc-title"><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg><b>Escanear con la cámara</b></span>
     <span id="scCount" class="sc-count"></span>
     <button id="scClose" class="ghost" type="button">Terminar</button>
   </div>
   <input type="file" id="scFile" accept="image/*" capture="environment" class="sc-file">
   <div class="sc-body">
     <div id="sc-idle" class="sc-panel">
+      <div class="sc-hero" aria-hidden="true"><svg class="ico"><use href="#i-scan"/></svg></div>
       <p id="scIdleMsg" class="sc-msg">Tocá el botón, apuntá al <b>código de barras</b> del producto y sacá la foto bien de cerca.</p>
-      <button id="scShoot" class="primary sc-big" type="button">📷 Abrir cámara</button>
+      <button id="scShoot" class="primary sc-big" type="button"><svg class="ico"><use href="#i-camera"/></svg>Abrir cámara</button>
     </div>
     <div id="sc-live" class="sc-panel" hidden>
       <div class="sc-video"><video id="scVideo" playsinline muted></video><div class="sc-frame"></div></div>
@@ -262,24 +356,26 @@
         <div id="scInQ" class="sc-inq" hidden>Este artículo ya está en la cola</div>
       </div>
       <div class="sc-actions">
-        <button id="scNo" class="danger sc-big" type="button">✕ Rechazar</button>
-        <button id="scOk" class="ok sc-big" type="button">✓ Confirmar</button>
+        <button id="scNo" class="danger sc-big" type="button"><svg class="ico"><use href="#i-x"/></svg>Rechazar</button>
+        <button id="scOk" class="ok sc-big" type="button"><svg class="ico"><use href="#i-check"/></svg>Confirmar</button>
       </div>
     </div>
     <div id="sc-missing" class="sc-panel" hidden>
+      <div class="sc-hero warn" aria-hidden="true"><svg class="ico"><use href="#i-help"/></svg></div>
       <p class="sc-msg">El código <b id="scMissCode" class="mono"></b> no está en el catálogo.</p>
       <div class="sc-actions">
-        <button id="scMissAdd" type="button" class="sc-big">Cargarlo como nuevo</button>
-        <button id="scMissNext" class="primary sc-big" type="button">Escanear otro</button>
+        <button id="scMissAdd" type="button" class="sc-big"><svg class="ico"><use href="#i-plus"/></svg>Cargarlo como nuevo</button>
+        <button id="scMissNext" class="primary sc-big" type="button"><svg class="ico"><use href="#i-scan"/></svg>Escanear otro</button>
       </div>
     </div>
     <div id="sc-fail" class="sc-panel" hidden>
+      <div class="sc-hero bad" aria-hidden="true"><svg class="ico"><use href="#i-camera"/></svg></div>
       <p class="sc-msg">No pude leer el código en la foto. Probá <b>más cerca</b>, con <b>buena luz</b> y con el código derecho.</p>
-      <button id="scRetry" class="primary sc-big" type="button">📷 Sacar otra foto</button>
+      <button id="scRetry" class="primary sc-big" type="button"><svg class="ico"><use href="#i-camera"/></svg>Sacar otra foto</button>
     </div>
     <div class="sc-manual">
       <input id="scManual" placeholder="…o escribí los números del código" inputmode="numeric" autocomplete="off">
-      <button id="scManualGo" type="button">Buscar</button>
+      <button id="scManualGo" type="button"><svg class="ico"><use href="#i-search"/></svg>Buscar</button>
     </div>
   </div>
 </div>

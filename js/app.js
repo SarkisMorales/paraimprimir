@@ -13,6 +13,8 @@ const DEFAULT_SETTINGS = {
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+/* Ícono del juego que está al principio de index.html */
+const ico = (name, cls = '') => `<svg class="ico${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const COLL = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
 const DAY = 86400000;
 
@@ -197,7 +199,8 @@ function toast(msg, opts = {}) {
   }
   const box = $('#toasts');
   box.appendChild(el);
-  while (box.children.length > 3) box.firstElementChild.remove();
+  // En el celular se ve solo el último aviso (apilados tapaban media pantalla)
+  while (box.children.length > (window.innerWidth <= 640 ? 1 : 3)) box.firstElementChild.remove();
   // Volver a abrirlo lo pone encima de todo, incluso de un diálogo abierto
   if (box.showPopover) {
     try {
@@ -211,7 +214,8 @@ function toast(msg, opts = {}) {
 function openDialog(html) {
   const d = $('#dlg');
   d.onclick = d.oninput = d.onchange = d.onkeydown = d.onclose = null;
-  d.innerHTML = html;
+  // La cruz va al final para que no sea lo primero que agarra el foco
+  d.innerHTML = html + `<button type="button" class="dlg-x" title="Cerrar (Esc)" aria-label="Cerrar" onclick="closeDialog()">${ico('x')}</button>`;
   if (!d.open) d.showModal();
   return d;
 }
@@ -219,7 +223,7 @@ const closeDialog = () => $('#dlg').close();
 function confirmDlg(msg, okLabel = 'Aceptar', danger = false) {
   return new Promise((resolve) => {
     const d = openDialog(`<div class="dlg-body"><p style="font-size:15px;margin:0">${msg}</p></div>
-      <div class="dlg-foot"><button data-r="0">Cancelar</button><button data-r="1" class="${danger ? 'danger' : 'primary'}">${okLabel}</button></div>`);
+      <div class="dlg-foot"><button data-r="0">Cancelar</button><button data-r="1" class="${danger ? 'danger solid' : 'primary'}">${okLabel}</button></div>`);
     d.onclick = (e) => { const r = e.target.dataset.r; if (r != null) { d.onclick = null; closeDialog(); resolve(r === '1'); } };
     d.onclose = () => resolve(false);
   });
@@ -227,11 +231,14 @@ function confirmDlg(msg, okLabel = 'Aceptar', danger = false) {
 
 /* ---------------- Encabezado y aviso de respaldo ---------------- */
 function updateCounts() {
-  $('#tabQ').textContent = S.queue.reduce((a, it) => a + (+it.qty || 0), 0);
+  const nq = S.queue.reduce((a, it) => a + (+it.qty || 0), 0);
+  $('#tabQ').textContent = nq;
+  $('#tabQ').classList.toggle('zero', !nq);
   $('#tabC').textContent = S.products.length;
+  $('#tabC').classList.toggle('zero', !S.products.length);
   $('#pendCount').textContent = S.products.filter(isPending).length;
   const n = sheetEstimate();
-  $('#btnSheet').innerHTML = 'Ver hoja e imprimir' + (n ? ` <small class="btn-sub">· ${n} ${n === 1 ? 'hoja' : 'hojas'}</small>` : '');
+  $('#btnSheet').innerHTML = ico('printer') + 'Ver hoja e imprimir' + (n ? ` <small class="btn-sub">· ${n} ${n === 1 ? 'hoja' : 'hojas'}</small>` : '');
   renderBanner();
 }
 /* Cuántas hojas va a usar la cola, con el mismo acomodo que la vista de hoja */
@@ -249,9 +256,9 @@ function renderBanner() {
   const st = S.settings;
   const now = Date.now();
   if (Sync.on && !S.products.length && !st.sharedStart) {
-    $('#banner').innerHTML = `<div class="warnbar">Modo compartido: todavía no hay artículos. ¿Ya los tenías cargados en la compu? Abrí la app como antes (doble clic en <b>index.html</b>),
-      en <b>Ajustes y respaldo</b> descargá una copia de seguridad y restaurala acá.
-      <label class="btn">Restaurar una copia… <input type="file" id="bnRestore" accept=".json" hidden></label>
+    $('#banner').innerHTML = `<div class="warnbar">${ico('phone')}<span class="bar-msg">Modo compartido: todavía no hay artículos. ¿Ya los tenías cargados en la compu? Abrí la app como antes (doble clic en <b>index.html</b>),
+      en <b>Ajustes y respaldo</b> descargá una copia de seguridad y restaurala acá.</span>
+      <label class="btn">${ico('upload')}Restaurar una copia… <input type="file" id="bnRestore" accept=".json" hidden></label>
       <button class="small ghost" id="bnFresh">Empiezo de cero</button></div>`;
     $('#bnRestore').onchange = (e) => $('#aRestore').onchange(e);
     $('#bnFresh').onclick = () => { st.sharedStart = 1; saveSettings(); renderBanner(); };
@@ -260,8 +267,8 @@ function renderBanner() {
   const need = S.products.length > 0 && now - (st.lastBackup || 0) > 7 * DAY && now > (st.snoozeBackup || 0);
   if (!need) { $('#banner').innerHTML = ''; return; }
   const days = st.lastBackup ? Math.floor((now - st.lastBackup) / DAY) : null;
-  $('#banner').innerHTML = `<div class="warnbar">${days == null ? 'Todavía no descargaste ninguna copia de seguridad de tus artículos.' : `Hace ${days} días que no descargás una copia de seguridad.`}
-    <button class="primary small" id="bnBackup">Descargar ahora</button><button class="small ghost" id="bnLater">Recordame mañana</button></div>`;
+  $('#banner').innerHTML = `<div class="warnbar">${ico('shield')}<span class="bar-msg">${days == null ? 'Todavía no descargaste ninguna copia de seguridad de tus artículos.' : `Hace <b>${days} días</b> que no descargás una copia de seguridad.`}</span>
+    <button class="primary small" id="bnBackup">${ico('download')}Descargar ahora</button><button class="small ghost" id="bnLater">Recordame mañana</button></div>`;
   $('#bnBackup').onclick = downloadBackup;
   $('#bnLater').onclick = () => { st.snoozeBackup = now + DAY; saveSettings(); renderBanner(); };
 }
@@ -307,8 +314,8 @@ function renderAc() {
     const cd = p._bs.includes(cq) ? v : p.code; // si se buscó por código de barras, se muestra ese
     return `<div data-i="${i}"${i === Q.acIdx ? ' class="on"' : ''}><span><b>${U.esc(p.name)}</b> ${cd ? `<small class="mono">${U.esc(cd)}</small>` : ''}${inQ.has(p.id) ? ' <small class="ac-inq">en la cola</small>' : ''}</span><span class="pr">${U.esc(U.fmt(p.price, S.settings))}</span></div>`;
   }).join('')
-    + `<div data-i="${Q.ac.length}" class="ac-new"><span>➕ Crear <b>“${U.esc(v)}”</b> como artículo nuevo</span></div>`
-    + `<p class="ac-tip">↑ ↓ para elegir · <b>Enter</b> confirma · Esc cierra</p>`;
+    + `<div data-i="${Q.ac.length}" class="ac-new"><span>${ico('plus')}Crear <b>“${U.esc(v)}”</b> como artículo nuevo</span></div>`
+    + `<p class="ac-tip"><kbd>↑</kbd> <kbd>↓</kbd> para elegir · <kbd>Enter</kbd> confirma · <kbd>Esc</kbd> cierra</p>`;
   box.hidden = false;
 }
 function moveAc(d) {
@@ -470,10 +477,10 @@ function renderQueue() {
   updateCounts();
   if (!S.queue.length) {
     const pend = S.products.filter(isPending).length;
-    tb.innerHTML = `<tr><td class="empty">${S.products.length
-      ? 'La cola está vacía. Cargá artículos arriba, mandalos desde el <b>Catálogo</b> o tocá <b>“+ Pendientes de imprimir”</b>.'
-      : 'Todavía no hay artículos. Escribí uno arriba con su precio, o traé todos juntos desde tu Excel.<p><button class="primary" data-go="importar">Importar desde Excel</button></p>'}
-      ${pend ? `<p><button class="primary" data-pend>+ Agregar los ${pend} ${pend === 1 ? 'pendiente' : 'pendientes'} de imprimir</button></p>` : ''}</td></tr>`;
+    tb.innerHTML = `<tr><td class="empty"><div class="empty-ico">${ico(S.products.length ? 'layers' : 'package')}</div>${S.products.length
+      ? '<p class="empty-t">La cola está vacía</p>Cargá artículos arriba, mandalos desde el <b>Catálogo</b> o tocá <b>“Pendientes de imprimir”</b>.'
+      : `<p class="empty-t">Todavía no hay artículos</p>Escribí uno arriba con su precio, o traé todos juntos desde tu Excel.<p><button class="primary" data-go="importar">${ico('upload')}Importar desde Excel</button></p>`}
+      ${pend ? `<p><button class="primary" data-pend>${ico('plus')}Agregar los ${pend} ${pend === 1 ? 'pendiente' : 'pendientes'} de imprimir</button></p>` : ''}</td></tr>`;
     renderQPreview();
     return;
   }
@@ -485,7 +492,7 @@ function renderQueue() {
         <td><input class="money q-price" value="${U.num(p.price)}" inputmode="decimal"></td>
         <td><input class="money q-offer" value="${U.num(p.offer)}" inputmode="decimal" placeholder="—"></td>
         <td><input class="qty q-qty" type="number" min="1" value="${it.qty}"></td>
-        <td><button class="small ghost q-del" title="Sacar de la cola">✕</button></td></tr>`;
+        <td class="acts"><button class="small ghost icon-btn q-del" title="Sacar de la cola" aria-label="Sacar de la cola">${ico('x')}</button></td></tr>`;
     }).join('') + '</tbody>';
   renderQPreview();
 }
@@ -494,7 +501,7 @@ function renderQPreview() {
   let p = Q.previewId && S.byId.get(Q.previewId);
   let it = S.queue.find((q) => q.pid === (p && p.id));
   if (!p && S.queue.length) { it = S.queue[S.queue.length - 1]; p = S.byId.get(it.pid); }
-  if (!p) { box.innerHTML = '<span class="hint">Acá vas a ver cómo queda el cartel.</span>'; $('#qPrevInfo').textContent = ''; return; }
+  if (!p) { box.innerHTML = '<p class="hint">Acá vas a ver cómo queda el cartel.</p>'; $('#qPrevInfo').textContent = ''; return; }
   const t = tplFor(p, it && it.tpl);
   showPreview(box, labelHTML(p, t), t);
   $('#qPrevInfo').textContent = `${t.name}: ${t.w} × ${t.h} mm · entran ${perPage(t, S.settings)} por hoja ${S.settings.paper}`;
@@ -691,12 +698,23 @@ function buildSheets() {
     return `<div class="pg-num">Hoja ${i + 1} de ${pages.length} · ${used}% aprovechada</div>`
       + `<div class="sheet" style="width:${PW}mm;height:calc(${PH}mm - 1px)">`
       + pg.map(({ l, x, y }) => `<div class="slot${l.t === PV.sel ? ' hl' : ''}${l.q === PV.selQ ? ' me' : ''}" data-t="${l.t}" data-q="${l.q}" style="left:${x.toFixed(2)}mm;top:${y.toFixed(2)}mm;width:${l.w}mm;height:${l.h}mm;${cut}">${l.html}`
-        + (l.q === PV.selQ ? '<button class="slot-x" data-x title="Sacar este cartel de la hoja (tecla Supr)">✕ Quitar</button>' : '') + '</div>').join('')
+        + (l.q === PV.selQ ? `<button class="slot-x" data-x title="Sacar este cartel de la hoja (tecla Supr)">${ico('x')}Quitar</button>` : '') + '</div>').join('')
       + '</div>';
   }).join('');
   fitAll($('#sheets'));
+  fitSheetsToScreen(PW, PH);
   $('#pvInfo').textContent = `${labels.length} carteles · ${pages.length} ${pages.length === 1 ? 'hoja' : 'hojas'}`;
   PV.count = labels.length;
+}
+/* En pantallas angostas (celular) la hoja se muestra achicada para que entre entera.
+   Es solo en pantalla: al imprimir sale en su tamaño real (ver styles.css). */
+function fitSheetsToScreen(PW, PH) {
+  const box = $('#sheets');
+  if (PW) { box.style.setProperty('--pv-w', PW + 'mm'); box.style.setProperty('--pv-h', PH + 'mm'); PV.pw = PW; }
+  const w = PV.pw || 210;
+  const avail = box.clientWidth - 24;
+  const s = avail > 0 ? Math.min(1, avail / (w * MM_PX)) : 1;
+  box.style.setProperty('--pv-s', s.toFixed(4));
 }
 /* Con muchos carteles se espera un poquito a que dejes de tocar; con pocos, es al instante */
 function scheduleBuild() {
@@ -749,8 +767,12 @@ function sideCard(t, n) {
     <div class="pv-fit">${fitInfo(t)}</div>
     <div class="pv-chips" data-chips="w">${fitChips(t, 'w')}</div>
     <div class="pv-chips" data-chips="h">${fitChips(t, 'h')}</div>
-    <div class="row" style="gap:6px">${changed ? `<button data-reset title="Vuelve a ${mm(o.w)} × ${mm(o.h)} mm">↺ Volver a como estaba</button>` : ''}<button data-edit class="ghost" title="Colores, letra, franja y demás">Más opciones…</button></div>
+    <div class="row" style="gap:6px">${resetBtns(changed, o)}</div>
   </div>`;
+}
+function resetBtns(changed, o) {
+  return (changed ? `<button data-reset title="Vuelve a ${mm(o.w)} × ${mm(o.h)} mm">${ico('reset')}Volver a como estaba</button>` : '')
+    + `<button data-edit class="ghost" title="Colores, letra, franja y demás">${ico('sliders')}Más opciones…</button>`;
 }
 function renderSide() {
   const list = queueTemplates();
@@ -761,8 +783,8 @@ function renderSide() {
     sel = `<div class="pv-sel"><b>${U.esc(p.name)}</b>
       <div class="row" style="gap:8px;align-items:center"><span class="pv-dim" style="flex-direction:row;align-items:center;gap:6px">Cantidad
         <span class="pv-step" style="width:120px"><button data-qqty="-1" title="Uno menos">−</button><input type="number" min="0" step="1" data-qqtyv value="${+q.qty || 1}"><button data-qqty="1" title="Uno más">+</button></span></span></div>
-      <div class="row" style="gap:6px"><button data-qdel class="danger" title="Saca este artículo de la hoja (sigue en el catálogo)">🗑 Sacar de la hoja${(+q.qty || 1) > 1 ? ` (los ${+q.qty})` : ''}</button>
-        <button data-pdel class="ghost" title="Lo borra del catálogo para siempre">Borrar del catálogo…</button></div>
+      <div class="row" style="gap:6px"><button data-qdel class="danger" title="Saca este artículo de la hoja (sigue en el catálogo)">${ico('x')}Sacar de la hoja${(+q.qty || 1) > 1 ? ` (los ${+q.qty})` : ''}</button>
+        <button data-pdel class="ghost" title="Lo borra del catálogo para siempre">${ico('trash')}Borrar del catálogo…</button></div>
       <label class="pv-dim">Plantilla de este cartel<select data-qtpl>${tplOptions(q.tpl, 'Automática (' + tplFor(p).name + ')')}</select></label>
       <small>Para que salga más grande o más chico solo este, elegí otra plantilla.</small></div>`;
   }
@@ -783,7 +805,7 @@ function refreshCard(id, keepInput) {
   const row = card.querySelector('.row');
   const changed = o && (o.w !== t.w || o.h !== t.h);
   if (!!row.querySelector('[data-reset]') !== changed) {
-    row.innerHTML = (changed ? `<button data-reset title="Vuelve a ${mm(o.w)} × ${mm(o.h)} mm">↺ Volver a como estaba</button>` : '') + '<button data-edit class="ghost" title="Colores, letra, franja y demás">Más opciones…</button>';
+    row.innerHTML = resetBtns(changed, o);
   }
 }
 function setTplSize(id, k, v, keepInput) {
@@ -1013,7 +1035,7 @@ function catRow(p) {
     <td><input class="money c-price" value="${U.num(p.price)}" inputmode="decimal"></td>
     <td><input class="money c-offer" value="${U.num(p.offer)}" inputmode="decimal" placeholder="—"></td>
     <td class="st">${badge(p)}</td>
-    <td style="white-space:nowrap"><button class="small c-q">+ Cola</button> <button class="small c-edit">Editar</button></td></tr>`;
+    <td class="acts"><button class="small c-q" title="Mandar a la cola de impresión">${ico('plus')}<span class="tx">Cola</span></button><button class="small c-edit" title="Editar el artículo">${ico('pencil')}<span class="tx">Editar</span></button></td></tr>`;
 }
 function renderCatalog() {
   const cats = categories();
@@ -1028,8 +1050,9 @@ function renderCatalog() {
   renderScope();
   const tb = $('#cTable');
   if (!S.products.length) {
-    tb.innerHTML = `<tr><td class="empty"><p style="font-size:16px">Todavía no hay artículos.</p>
-      <button class="primary big" onclick="showTab('importar')">Importar desde Excel</button> &nbsp; <button class="big" onclick="editProduct(null)">Cargar uno a mano</button></td></tr>`;
+    tb.innerHTML = `<tr><td class="empty"><div class="empty-ico">${ico('package')}</div><p class="empty-t">Todavía no hay artículos</p>
+      Traelos todos juntos desde tu Excel, o cargá uno a mano.
+      <p class="row" style="justify-content:center"><button class="primary big" onclick="showTab('importar')">${ico('upload')}Importar desde Excel</button><button class="big" onclick="editProduct(null)">${ico('plus')}Cargar uno a mano</button></p></td></tr>`;
     $('#cMore').hidden = true;
     return;
   }
@@ -1037,7 +1060,7 @@ function renderCatalog() {
   tb.innerHTML = `<thead><tr><th><input type="checkbox" id="cAll" title="Seleccionar todos los de la lista"${allSel ? ' checked' : ''}></th>`
     + sortHead('code', 'Código') + sortHead('name', 'Nombre') + sortHead('cat', 'Categoría') + sortHead('tpl', 'Plantilla') + sortHead('price', 'Precio') + sortHead('offer', 'Oferta')
     + sortHead('status', 'Estado', 'Ordenar: pendientes de imprimir primero, y lo último que cambió arriba') + `<th></th></tr></thead><tbody>`
-    + (C.list.length ? C.list.slice(0, C.limit).map(catRow).join('') : `<tr><td colspan="9" class="empty">No se encontró nada. Probá con menos palabras.</td></tr>`)
+    + (C.list.length ? C.list.slice(0, C.limit).map(catRow).join('') : `<tr><td colspan="9" class="empty"><div class="empty-ico">${ico('search')}</div><p class="empty-t">No se encontró nada</p>Probá con menos palabras o cambiá el filtro.</td></tr>`)
     + '</tbody>';
   $('#cMore').hidden = C.list.length <= C.limit;
   $('#cMore').textContent = `Mostrar más (${C.list.length - C.limit} restantes)`;
@@ -1045,7 +1068,7 @@ function renderCatalog() {
 function renderScope() {
   $('#cScope').innerHTML = C.sel.size
     ? `<b>${C.sel.size} seleccionados.</b> Los botones de arriba actúan sobre los seleccionados. <a href="#" id="cClearSel">Quitar selección</a>`
-    : `Sin selección: los botones de arriba actúan sobre los <b>${C.list.length}</b> artículos de la lista. Tip: en Precio u Oferta escribí y apretá <b>Enter</b> (o ↑ ↓) para pasar al siguiente, como en Excel. Tocá un título para ordenar.`;
+    : `Sin selección: los botones de arriba actúan sobre los <b>${C.list.length}</b> artículos de la lista. Tip: en Precio u Oferta escribí y apretá <kbd>Enter</kbd> (o <kbd>↑</kbd> <kbd>↓</kbd>) para pasar al siguiente, como en Excel. Tocá un título para ordenar.`;
   const a = $('#cClearSel');
   if (a) a.onclick = (e) => { e.preventDefault(); C.sel.clear(); renderCatalog(); };
 }
@@ -1236,8 +1259,8 @@ function editProduct(p, base) {
     <p id="eWarn" class="warn-box" hidden></p>
     <p class="hint" style="margin-top:8px">El precio por kilo o litro se calcula solo si el nombre dice el contenido (ej: “500 g”, “1,5 L”, “900 cc”, “3 x 100 g”).</p>
     <h3>Vista previa</h3><div id="ePrev" class="preview"></div></div>
-    <div class="dlg-foot">${isNew ? '' : '<button id="eDel" class="danger">Eliminar</button><button id="eDup" style="margin-right:auto" title="Crea otro artículo igual, para cargar rápido otro sabor o tamaño">Duplicar</button>'}
-      <button onclick="closeDialog()">Cancelar</button><button id="eSaveQ">Guardar y mandar a la cola</button><button id="eSave" class="primary">Guardar</button></div>`);
+    <div class="dlg-foot">${isNew ? '' : `<button id="eDel" class="danger">${ico('trash')}Eliminar</button><button id="eDup" style="margin-right:auto" title="Crea otro artículo igual, para cargar rápido otro sabor o tamaño">${ico('copy')}Duplicar</button>`}
+      <button onclick="closeDialog()">Cancelar</button><button id="eSaveQ">${ico('list-plus')}Guardar y mandar a la cola</button><button id="eSave" class="primary">${ico('check')}Guardar</button></div>`);
   const read = () => {
     const off = $('#eOffer').value.trim() ? U.parsePrice($('#eOffer').value) : null;
     const cont = U.parsePrice($('#eCont').value);
@@ -1445,14 +1468,14 @@ function renderImportStep2() {
   const colOpts = (sel) => '<option value="">— no usar —</option>' + Array.from({ length: ncol }, (_, i) => `<option value="${i}"${sel === i ? ' selected' : ''}>${colName(i)}${headers[i] !== undefined && cellStr(headers[i]) ? ': ' + U.esc(cellStr(headers[i]).slice(0, 30)) : ''}</option>`).join('');
   const data = rows.slice(hr + 1);
   const used = IMP_FIELDS.filter(([f]) => IMP.map[f] != null);
-  $('#iStep2').innerHTML = `<div class="card"><h2>2. Revisá qué es cada columna</h2>
+  $('#iStep2').innerHTML = `<div class="card"><h2><span class="step">2</span>Revisá qué es cada columna</h2>
     <p class="hint">Archivo <b>${U.esc(IMP.file)}</b> · ${data.length} filas de datos. La app adivinó las columnas: fijate que estén bien y corregí si hace falta.</p>
     <div class="row" style="margin-bottom:12px">
       ${IMP.names.length > 1 ? `<label class="field">Hoja<select id="iSheet">${IMP.names.map((n) => `<option${n === IMP.sheet ? ' selected' : ''}>${U.esc(n)}</option>`).join('')}</select></label>` : ''}
       <label class="field">Fila de títulos<select id="iHr"><option value="-1">No tiene títulos</option>${rows.slice(0, 20).map((r, i) => `<option value="${i}"${i === hr ? ' selected' : ''}>Fila ${i + 1}: ${U.esc(r.map(cellStr).filter(Boolean).slice(0, 4).join(' | ').slice(0, 60))}</option>`).join('')}</select></label>
     </div>
     <div class="map-grid">${IMP_FIELDS.map(([f, l]) => `<label class="field">${l}<select data-map="${f}">${colOpts(IMP.map[f])}</select></label>`).join('')}</div>
-    <div class="row" style="gap:20px;margin-bottom:12px">
+    <div class="row imp-opts">
       <label class="field">Reconocer artículos que ya están en el catálogo por
         <select id="iMatch"><option value="code"${IMP.matchBy === 'code' ? ' selected' : ''}${IMP.map.code == null ? ' disabled' : ''}>Código (recomendado)</option><option value="name"${IMP.matchBy === 'name' ? ' selected' : ''}>Nombre exacto</option></select></label>
       <label class="chk"><input type="checkbox" id="iAdd"${IMP.addNew ? ' checked' : ''}> Agregar los artículos nuevos</label>
@@ -1465,8 +1488,8 @@ function renderImportStep2() {
         if (f === 'price' || f === 'offer') { const n = U.parsePrice(v); return `<td>${cellStr(v) === '' ? '' : n > 0 ? '<b>' + U.esc(U.fmt(n, S.settings)) + '</b>' : '<span class="badge b-up">no es precio: ' + U.esc(cellStr(v)) + '</span>'}</td>`; }
         return `<td>${U.esc(cellStr(v))}</td>`;
       }).join('')}</tr>`).join('')}</tbody></table></div>
-    <div style="margin-top:14px"><button id="iAnalyze" class="primary big"${IMP.map.name == null || IMP.map.price == null ? ' disabled' : ''}>3. Ver qué cambia →</button>
-      <button id="iCancel" class="danger">✕ Cancelar y descartar este archivo</button>
+    <div class="row" style="margin-top:16px"><button id="iAnalyze" class="primary big"${IMP.map.name == null || IMP.map.price == null ? ' disabled' : ''}>Ver qué cambia ${ico('arrow-right')}</button>
+      <button id="iCancel" class="danger">${ico('x')}Cancelar y descartar este archivo</button>
       ${IMP.map.name == null || IMP.map.price == null ? '<span class="hint"> Elegí al menos las columnas de nombre y precio.</span>' : ''}</div></div>`;
   const s2 = $('#iStep2');
   s2.onchange = (e) => {
@@ -1507,10 +1530,10 @@ function renderLastImport() {
   const box = $('#iLast');
   if (!L) { box.innerHTML = ''; return; }
   const d = new Date(L.date);
-  box.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;align-items:center">
-    <div><b>Última importación:</b> ${U.esc(L.file)} · ${d.toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+  box.innerHTML = `<div class="card"><div class="imp-last">
+    <div>${ico('upload')} <b>Última importación:</b> ${U.esc(L.file)} · ${d.toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
       <span class="hint"> · ${L.created.length} artículos nuevos, ${L.before.length} modificados</span></div>
-    <button id="iUndo" class="danger">↩ Deshacer esa importación</button></div></div>`;
+    <button id="iUndo" class="danger">${ico('undo')}Deshacer esa importación</button></div></div>`;
   $('#iUndo').onclick = undoImport;
 }
 async function undoImport() {
@@ -1573,7 +1596,7 @@ function analyzeImport() {
   A.changed.sort((a, b) => Math.abs(Math.log(b.row.price / b.p.price)) - Math.abs(Math.log(a.row.price / a.p.price)));
   const jumps = A.changed.filter((x) => bigJump(x.p.price, x.row.price)).length;
   const st = S.settings;
-  $('#iStep3').innerHTML = `<div class="card"><h2>3. Resultado</h2>
+  $('#iStep3').innerHTML = `<div class="card"><h2><span class="step">3</span>Resultado</h2>
     <div class="stats">
       <div class="stat up"><b>${A.changed.length}</b>cambian de precio${A.changed.length ? ` <small>(${ups} suben, ${A.changed.length - ups} bajan)</small>` : ''}</div>
       <div class="stat new"><b>${A.news.length}</b>nuevos${IMP.addNew ? '' : ' <small>(no se agregan)</small>'}</div>
@@ -1581,12 +1604,12 @@ function analyzeImport() {
       <div class="stat"><b>${A.ignored}</b>filas sin nombre o sin precio (se saltean)</div>
       ${A.dup ? `<div class="stat"><b>${A.dup}</b>filas repetidas <small>(vale la última)</small></div>` : ''}
     </div>
-    ${jumps ? `<p class="warn-box">⚠ <b>${jumps}</b> ${jumps === 1 ? 'precio cambia' : 'precios cambian'} al doble o más, o a la mitad o menos. Están arriba de todo en la lista: revisalos antes de confirmar.</p>` : ''}
+    ${jumps ? `<p class="warn-box">${ico('alert')}<b>${jumps}</b> ${jumps === 1 ? 'precio cambia' : 'precios cambian'} al doble o más, o a la mitad o menos. Están arriba de todo en la lista: revisalos antes de confirmar.</p>` : ''}
     ${A.changed.length ? `<h3>Precios que cambian</h3><div class="scroll"><table class="tbl"><thead><tr><th>Artículo</th><th>Antes</th><th>Ahora</th><th>Dif.</th></tr></thead><tbody>
-      ${A.changed.slice(0, 300).map(({ p, row }) => { const d = (row.price / p.price - 1) * 100; return `<tr><td>${U.esc(p.name)}</td><td>${U.esc(U.fmt(p.price, st))}</td><td><b>${U.esc(U.fmt(row.price, st))}</b></td><td><span class="badge ${d > 0 ? 'b-up' : 'b-down'}">${d > 0 ? '+' : ''}${d.toFixed(1)}%</span>${bigJump(p.price, row.price) ? ' <span class="badge b-warn" title="Cambio muy grande: fijate que no sea un error en el Excel">⚠ revisar</span>' : ''}</td></tr>`; }).join('')}
+      ${A.changed.slice(0, 300).map(({ p, row }) => { const d = (row.price / p.price - 1) * 100; return `<tr><td>${U.esc(p.name)}</td><td>${U.esc(U.fmt(p.price, st))}</td><td><b>${U.esc(U.fmt(row.price, st))}</b></td><td><span class="badge ${d > 0 ? 'b-up' : 'b-down'}">${d > 0 ? '+' : ''}${d.toFixed(1)}%</span>${bigJump(p.price, row.price) ? ` <span class="badge b-warn" title="Cambio muy grande: fijate que no sea un error en el Excel">${ico('alert')}revisar</span>` : ''}</td></tr>`; }).join('')}
       ${A.changed.length > 300 ? `<tr><td colspan="4" class="hint">… y ${A.changed.length - 300} más</td></tr>` : ''}</tbody></table></div>` : ''}
     ${A.news.length && IMP.addNew ? `<h3>Artículos nuevos</h3><div class="scroll" style="max-height:200px"><table class="tbl"><tbody>${A.news.slice(0, 100).map((r) => `<tr><td class="mono">${U.esc(r.code)}</td><td>${U.esc(r.name)}</td><td>${U.esc(r.category)}</td><td><b>${U.esc(U.fmt(r.price, st))}</b></td></tr>`).join('')}${A.news.length > 100 ? `<tr><td colspan="4" class="hint">… y ${A.news.length - 100} más</td></tr>` : ''}</tbody></table></div>` : ''}
-    <div style="margin-top:14px"><button id="iApply" class="primary big">Confirmar e importar</button> <button onclick="document.getElementById('iStep3').innerHTML=''">← Volver a las columnas</button> <button id="iCancel3" class="danger">✕ Cancelar y descartar este archivo</button></div></div>`;
+    <div class="row" style="margin-top:16px"><button id="iApply" class="primary big">${ico('check')}Confirmar e importar</button><button onclick="document.getElementById('iStep3').innerHTML=''">${ico('arrow-left')}Volver a las columnas</button><button id="iCancel3" class="danger">${ico('x')}Cancelar y descartar este archivo</button></div></div>`;
   $('#iCancel3').onclick = cancelImport;
   $('#iApply').onclick = applyImport;
   $('#iStep3').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1632,13 +1655,13 @@ async function applyImport() {
   }
   const toPrint = changedProducts.concat(IMP.markPrinted ? [] : created);
   $('#iStep2').innerHTML = '';
-  $('#iStep3').innerHTML = `<div class="card"><h2>Listo ✓</h2>
-    <p style="font-size:16px"><b>${changedProducts.length}</b> precios actualizados y <b>${created.length}</b> artículos nuevos. El catálogo tiene ahora <b>${S.products.length}</b> artículos.</p>
+  $('#iStep3').innerHTML = `<div class="card"><h2><span class="step done">${ico('check')}</span>Listo</h2>
+    <p class="done-msg"><b>${changedProducts.length}</b> precios actualizados y <b>${created.length}</b> artículos nuevos. El catálogo tiene ahora <b>${S.products.length}</b> artículos.</p>
     <div class="row">
-      ${toPrint.length ? `<button id="iToQ" class="primary big">Mandar a la cola los ${toPrint.length} que hay que imprimir</button>` : ''}
-      <button id="iToCat">Ver el catálogo</button>
-      <button id="iBk">Descargar copia de seguridad</button>
-      <button id="iUndo2" class="danger">↩ Me equivoqué: deshacer esta importación</button>
+      ${toPrint.length ? `<button id="iToQ" class="primary big">${ico('list-plus')}Mandar a la cola los ${toPrint.length} que hay que imprimir</button>` : ''}
+      <button id="iToCat">${ico('package')}Ver el catálogo</button>
+      <button id="iBk">${ico('download')}Descargar copia de seguridad</button>
+      <button id="iUndo2" class="danger">${ico('undo')}Me equivoqué: deshacer esta importación</button>
     </div></div>`;
   $('#iUndo2').onclick = undoImport;
   if (toPrint.length) $('#iToQ').onclick = () => { addToQueue(toPrint.map((p) => ({ pid: p.id, qty: 1 })), false); showTab('imprimir'); };
@@ -1696,11 +1719,13 @@ function renderTemplatesTab() {
 function renderTplList() {
   const counts = new Map();
   for (const p of S.products) { const t = tplFor(p); counts.set(t.id, (counts.get(t.id) || 0) + 1); }
-  $('#tList').innerHTML = S.templates.map((t) => `<button class="tpl-item${t.id === curTplId ? ' on' : ''}" data-id="${t.id}"><span>${U.esc(t.name)}<br><small>${t.w} × ${t.h} mm · ${counts.get(t.id) || 0} art.</small></span>${t.id === S.settings.defaultTpl ? '<small title="Plantilla predeterminada">★</small>' : ''}</button>`).join('');
+  // Un rectangulito con la forma del cartel (ancho y alto en proporción)
+  const shape = (t) => { const k = Math.min(30 / t.w, 24 / t.h); return `<span class="tpl-shape"><i style="width:${Math.max(6, t.w * k).toFixed(1)}px;height:${Math.max(6, t.h * k).toFixed(1)}px"></i></span>`; };
+  $('#tList').innerHTML = S.templates.map((t) => `<button class="tpl-item${t.id === curTplId ? ' on' : ''}" data-id="${t.id}">${shape(t)}<span class="tpl-name">${U.esc(t.name)}<br><small>${t.w} × ${t.h} mm · ${counts.get(t.id) || 0} art.</small></span>${t.id === S.settings.defaultTpl ? `<span class="tpl-star" title="Plantilla predeterminada">${ico('star')}</span>` : ''}</button>`).join('');
 }
 function renderTplForm() {
   const t = curTpl();
-  $('#tForm').innerHTML = `<h2>Editar plantilla</h2><p class="hint">Los cambios se guardan solos y se aplican a todos los carteles que usan esta plantilla.</p>`
+  $('#tForm').innerHTML = `<h2><span class="h-tile">${ico('pencil')}</span>Editar plantilla</h2><p class="hint">Los cambios se guardan solos y se aplican a todos los carteles que usan esta plantilla.</p>`
     + TPL_FIELDS.map(([title, fs]) => `<fieldset><legend>${title}</legend><div class="fields">${fs.map(([k, l, type, opts]) => {
       const v = t[k];
       if (type === 'chk') return `<label class="chk" style="grid-column:1/-1"><input type="checkbox" data-f="${k}"${v ? ' checked' : ''}> ${l}</label>`;
@@ -1805,6 +1830,7 @@ function renderSettings() {
   });
   renderUpdate();
   renderShare();
+  renderTheme();
   $('#aLast').innerHTML = st.lastBackup ? `Última copia descargada: <b>${new Date(st.lastBackup).toLocaleString('es-AR')}</b>` : 'Todavía no descargaste ninguna copia.';
 }
 function bindSettings() {
@@ -1819,6 +1845,7 @@ function bindSettings() {
   });
   $('#aBackup').onclick = downloadBackup;
   $('#aExport').onclick = exportExcel;
+  $('#aTheme').onclick = (e) => { const b = e.target.closest('[data-theme-v]'); if (b) setTheme(b.dataset.themeV); };
   $('#aRestore').onchange = async (e) => {
     const f = e.target.files[0];
     e.target.value = '';
@@ -1853,6 +1880,23 @@ function bindSettings() {
     showTab('imprimir');
     toast('Se borró todo');
   };
+}
+/* Apariencia (clara / oscura / automática): es de cada aparato, por eso va en localStorage y no en los datos compartidos */
+function getTheme() {
+  try { const t = localStorage.getItem('pg-theme'); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; }
+}
+function setTheme(t) {
+  try { if (t === 'auto') localStorage.removeItem('pg-theme'); else localStorage.setItem('pg-theme', t); } catch (e) { /* sin almacenamiento: vale solo por ahora */ }
+  if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  renderTheme();
+}
+function renderTheme() {
+  const cur = document.documentElement.dataset.theme || getTheme();
+  $$('#aTheme [data-theme-v]').forEach((b) => {
+    const on = b.dataset.themeV === cur;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-checked', on);
+  });
 }
 function downloadBackup() {
   const data = { app: 'paraimprimir', version: 1, date: Date.now(), products: S.products.map(plainProduct),
@@ -1889,11 +1933,11 @@ async function renderShare() {
         <li>La primera vez, en esa app nueva tocá <b>Restaurar una copia…</b> y elegí la copia que descargaste.</li>
         <li>En el iPhone, conectado al <b>mismo Wi-Fi</b>, abrí Safari y escribí la dirección que muestra la ventanita (por ejemplo <b>http://192.168.0.10:8787</b>).</li>
       </ol>
-      <div class="row"><button id="shBackup" class="primary">Descargar copia para pasarla</button></div>`;
+      <div class="row"><button id="shBackup" class="primary">${ico('download')}Descargar copia para pasarla</button></div>`;
     $('#shBackup').onclick = downloadBackup;
     return;
   }
-  box.innerHTML = `<p class="hint" style="margin-top:0"><b style="color:var(--ok)">✓ Modo compartido prendido.</b> Lo que cargues acá o en el celular se guarda en la compu y aparece en el otro aparato en unos segundos.</p>
+  box.innerHTML = `<p class="hint" style="margin-top:0"><b class="ok-line">${ico('check-circle')} Modo compartido prendido.</b> Lo que cargues acá o en el celular se guarda en la compu y aparece en el otro aparato en unos segundos.</p>
     <div id="shUrls" class="hint">Buscando la dirección…</div>
     <p class="hint">En la compu tiene que quedar abierta la ventanita de <b>COMPARTIR-CON-CELULAR</b> (se puede minimizar). Si la cerrás, el celular deja de conectarse.<br>
       Tip para el iPhone: en Safari tocá <b>Compartir → Agregar a pantalla de inicio</b> y queda como una app.<br>
@@ -1930,9 +1974,9 @@ function renderSyncState(s) {
   const el = $('#syncState');
   if (!el) return;
   const t = {
-    ok: ['● Conectado', 'Compu y celular comparten los datos'],
-    saving: ['● Guardando…', 'Mandando los cambios a la compu'],
-    offline: ['● Sin conexión', 'No hay conexión con la compu. Lo que cargues queda acá y se manda solo cuando vuelva.'],
+    ok: ['Conectado', 'Compu y celular comparten los datos'],
+    saving: ['Guardando…', 'Mandando los cambios a la compu'],
+    offline: ['Sin conexión', 'No hay conexión con la compu. Lo que cargues queda acá y se manda solo cuando vuelva.'],
   }[s];
   el.hidden = !t;
   if (!t) return;
@@ -2005,7 +2049,17 @@ async function init() {
   // Si cerrás la pestaña justo después de tocar una plantilla, que no se pierda el último cambio
   window.addEventListener('pagehide', saveTemplatesNow);
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveTemplatesNow(); });
-  window.addEventListener('resize', U.debounce(() => { if (S.tab === 'imprimir') renderQPreview(); if (S.tab === 'plantillas') renderTplPreview(); }, 200));
+  // Celular: con el teclado abierto la pantalla visible se achica; ahí se esconde la barra de pestañas de abajo
+  if (window.visualViewport) {
+    const vv = window.visualViewport;
+    const kb = () => document.body.classList.toggle('kb-open', vv.height < window.innerHeight * 0.75);
+    vv.addEventListener('resize', kb);
+  }
+  window.addEventListener('resize', U.debounce(() => {
+    if (!$('#printView').hidden) fitSheetsToScreen();
+    if (S.tab === 'imprimir') renderQPreview();
+    if (S.tab === 'plantillas') renderTplPreview();
+  }, 200));
   showTab('imprimir');
   checkUpdate();
   setInterval(checkUpdate, 60 * 60 * 1000);
@@ -2029,7 +2083,7 @@ function renderUpdate() {
   const cur = window.APP_VERSION || '';
   const newer = UPD.latest && UPD.latest.sha !== cur;
   box.innerHTML = newer && !UPD.hidden
-    ? `<div class="updbar"><span>🔄 <b>Hay una versión nueva de la app</b>${UPD.latest.msg ? `: ${U.esc(UPD.latest.msg)}` : ''}.
+    ? `<div class="updbar">${ico('refresh')}<span class="bar-msg"><b>Hay una versión nueva de la app</b>${UPD.latest.msg ? `: ${U.esc(UPD.latest.msg)}` : ''}.
         En la carpeta de la app hacé doble clic en <b>ACTUALIZAR</b> y después apretá <b>F5</b> acá.</span>
         <button id="updLater" class="ghost">Ahora no</button></div>`
     : '';
@@ -2037,7 +2091,7 @@ function renderUpdate() {
   const info = $('#aVersion');
   if (info) {
     info.innerHTML = `Versión instalada: <b>${cur ? cur.slice(0, 7) : 'sin datos (todavía no usaste ACTUALIZAR)'}</b>`
-      + (UPD.latest ? (newer ? ` · Hay una más nueva: <b>${UPD.latest.sha.slice(0, 7)}</b>${UPD.latest.date ? ` del ${new Date(UPD.latest.date).toLocaleDateString('es-AR')}` : ''}` : ' · <span style="color:var(--ok)">Estás al día ✓</span>') : '');
+      + (UPD.latest ? (newer ? ` · Hay una más nueva: <b>${UPD.latest.sha.slice(0, 7)}</b>${UPD.latest.date ? ` del ${new Date(UPD.latest.date).toLocaleDateString('es-AR')}` : ''}` : ' · <span class="ok-line">Estás al día ✓</span>') : '');
   }
 }
 

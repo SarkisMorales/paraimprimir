@@ -77,12 +77,18 @@ Para cargar artículos o armar la cola desde el celular y terminar de ajustar e 
    - La primera vez Windows pide permiso para que el celular pueda conectarse: elegí **Sí**.
    - Si la red Wi-Fi está como "Pública", la ventanita ofrece cambiarla a "Privada" (solo hacelo en la red de tu casa o negocio).
 3. La primera vez, en esa app tocá **Restaurar una copia…** y elegí la copia del paso 1.
-4. En el iPhone, conectado al **mismo Wi-Fi**, abrí Safari y escribí la dirección que muestra la ventanita (por ejemplo `http://192.168.1.25:8787`). Tip: **Compartir → Agregar a pantalla de inicio** y queda como una app.
+4. En el iPhone, conectado al **mismo Wi-Fi**, abrí Safari y escribí la dirección que muestra la ventanita (por ejemplo `http://192.168.1.25:8787`). Tip: **Compartir → Agregar a pantalla de inicio** y queda como una app, con su ícono.
+
+En el celular las pestañas (Imprimir, Catálogo, Importar, Plantillas, Ajustes) están en una **barra abajo**, como en cualquier app. Se esconde sola mientras escribís.
 
 Arriba a la derecha dice **● Conectado** cuando todo anda. Lo que cargás en un aparato aparece en el otro en unos segundos.
 La ventanita tiene que quedar abierta en la compu mientras uses el celular (se puede minimizar). Los datos se guardan en la carpeta `datos-compartidos`, con un respaldo automático por día (se guardan los últimos 30).
 
 > En la compu, en modo compartido usá siempre `http://localhost:8787` (no el doble clic en `index.html`): son dos lugares de guardado distintos.
+
+## Apariencia (modo oscuro)
+
+En **Ajustes y respaldo → Apariencia** elegís **Automática** (sigue el modo del teléfono o la compu), **Clara** u **Oscura**. Se elige en cada aparato por separado. Los carteles impresos salen siempre igual: blancos y con sus colores.
 
 ## Copia de seguridad
 
@@ -99,3 +105,5 @@ En **Ajustes y respaldo → Descargar copia de seguridad**. Hacela una vez por s
 - `js/sync.js`: reparte los cambios entre los aparatos en modo compartido
 - `lib/xlsx.full.min.js`: lector de Excel (SheetJS 0.18.5), incluido para que funcione sin internet
 - `js/scanner.js` + `lib/zxing.min.js`: escanear códigos de barras con la cámara (ZXing 0.21.3, sin internet)
+- `css/styles.css`: el aspecto de la app (colores en variables, modo oscuro). Las secciones "Etiqueta" e "Impresión" son las medidas reales del cartel
+- `img/icono-180.png`: ícono para la pantalla de inicio del iPhone
